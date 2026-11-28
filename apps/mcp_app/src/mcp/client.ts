@@ -11,6 +11,7 @@ import {
   McpResponse,
   Passenger,
   SaveBookingArgs,
+  ScheduledJob,
   SearchTrainsArgs,
   SelectPassengersArgs,
   SelectTrainArgs,
@@ -69,6 +70,8 @@ export class MockMcpClient implements IMcpClient {
       senior_citizen: true,
     },
   ];
+
+  private scheduledJobs: ScheduledJob[] = [];
 
   private memories: UserMemory[] = [
     {
@@ -352,6 +355,85 @@ export class MockMcpClient implements IMcpClient {
           data: {
             context: context ? `User Preferences:\n${context}` : "",
             results,
+          } as unknown as T,
+        };
+      }
+
+      case "schedule_tatkal_booking": {
+        const { booking_id } = args as { booking_id: string };
+        const openingDate = new Date(Date.now() + 3600000); // 1 hour in future for testing
+        const job: ScheduledJob = {
+          job_id: `job-${Date.now().toString(36)}`,
+          booking_id,
+          status: "SCHEDULED",
+          scheduled_for: openingDate.toISOString(),
+          class: this.currentBooking.travel_class || "3A",
+          quota: "TATKAL",
+          route_summary: `${this.currentBooking.source} -> ${this.currentBooking.destination} (${this.currentBooking.train_number || "12674"})`,
+        };
+        this.scheduledJobs.push(job);
+        return {
+          status: "ok",
+          data: {
+            job_id: job.job_id,
+            booking_id,
+            status: job.status,
+            scheduled_for: job.scheduled_for,
+            class: job.class,
+            quota: job.quota,
+            route_summary: job.route_summary,
+            is_duplicate: false,
+          } as unknown as T,
+        };
+      }
+
+      case "get_scheduled_jobs": {
+        return {
+          status: "ok",
+          data: {
+            jobs: this.scheduledJobs,
+            count: this.scheduledJobs.length,
+          } as unknown as T,
+        };
+      }
+
+      case "get_scheduled_job": {
+        const { job_id } = args as { job_id: string };
+        const job = this.scheduledJobs.find((j) => j.job_id === job_id);
+        if (!job) {
+          return {
+            status: "error",
+            error: {
+              code: "JOB_NOT_FOUND",
+              message: `Scheduled job ${job_id} not found.`,
+            },
+          };
+        }
+        return {
+          status: "ok",
+          data: { job } as unknown as T,
+        };
+      }
+
+      case "cancel_scheduled_job": {
+        const { job_id } = args as { job_id: string };
+        const job = this.scheduledJobs.find((j) => j.job_id === job_id);
+        if (!job) {
+          return {
+            status: "error",
+            error: {
+              code: "JOB_NOT_FOUND",
+              message: `Scheduled job ${job_id} not found.`,
+            },
+          };
+        }
+        job.status = "CANCELLED";
+        return {
+          status: "ok",
+          data: {
+            job_id,
+            status: "CANCELLED",
+            cancelled: true,
           } as unknown as T,
         };
       }

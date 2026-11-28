@@ -1112,3 +1112,182 @@ body {
   padding-top: 12px;
   border-top: 1px solid var(--rp-border);
 }
+
+/* Phase 05 Tatkal Scheduler Styling */
+.tatkal-scheduler-card {
+  background-color: var(--rp-bg-card);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: var(--rp-shadow-sm);
+}
+
+.scheduler-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.scheduler-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--rp-text-main);
+}
+
+.scheduler-subtitle {
+  font-size: 0.8125rem;
+  color: var(--rp-text-muted);
+  margin-top: 2px;
+}
+
+.schedule-action-box {
+  background-color: var(--rp-primary-subtle);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--rp-radius-sm);
+  padding: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.empty-scheduler-state {
+  text-align: center;
+  padding: 24px 16px;
+  color: var(--rp-text-muted);
+  font-size: 0.875rem;
+  border: 1px dashed var(--rp-border);
+  border-radius: var(--rp-radius-sm);
+}
+
+.job-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.job-item {
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius-sm);
+  padding: 12px 14px;
+  background-color: var(--rp-bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.job-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.job-route-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.job-route {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--rp-text-main);
+}
+
+.status-badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--rp-radius-sm);
+  text-transform: uppercase;
+}
+
+.badge-scheduled {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-preparing {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-ready_for_handoff {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-user_action_required {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+  border: 1px solid #c084fc;
+}
+
+.badge-completed {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-cancelled,
+.badge-expired {
+  background-color: var(--rp-bg-subtle);
+  color: var(--rp-text-muted);
+}
+
+.badge-failed {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.job-meta-row {
+  display: flex;
+  gap: 16px;
+  font-size: 0.8125rem;
+  color: var(--rp-text-muted);
+  flex-wrap: wrap;
+}
+
+.countdown-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.countdown-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--rp-text-muted);
+}
+
+.countdown-timer {
+  font-family: monospace;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1e40af;
+  background-color: #dbeafe;
+  padding: 2px 8px;
+  border-radius: var(--rp-radius-sm);
+}
+
+.user-action-alert {
+  margin-top: 6px;
+  padding: 8px 12px;
+  background-color: #fdf4ff;
+  border-left: 4px solid #a855f7;
+  border-radius: var(--rp-radius-sm);
+  font-size: 0.8125rem;
+  color: #581c87;
+}
+
+.job-error-text {
+  font-size: 0.75rem;
+  color: var(--rp-error);
+  margin-top: 4px;
+}

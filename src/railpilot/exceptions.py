@@ -109,6 +109,20 @@ class SchedulerError(RailPilotError):
         super().__init__(message, code="SCHEDULER_ERROR", details=details)
 
 
+class JobNotFoundError(RailPilotError):
+    """Raised when a scheduled job cannot be located for user."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="JOB_NOT_FOUND", details=details)
+
+
+class InvalidJobStateTransitionError(RailPilotError):
+    """Raised when an illegal scheduled job state transition is attempted."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="INVALID_JOB_STATE_TRANSITION", details=details)
+
+
 class BrowserError(RailPilotError):
     """Raised when a browser automation or session handoff error occurs."""
 

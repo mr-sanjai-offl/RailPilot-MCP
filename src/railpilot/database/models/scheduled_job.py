@@ -1,34 +1,31 @@
 """Scheduled job foundation model for Tatkal and booking tasks."""
 
-import enum
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Enum, ForeignKey, String
+from sqlalchemy import DateTime, Enum, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from railpilot.database.base import GUID, Base, TimestampMixin, UUIDPrimaryKeyMixin
+from railpilot.scheduler.enums import JobStatus, JobType
 
 if TYPE_CHECKING:
     from railpilot.database.models.booking import Booking
     from railpilot.database.models.user import User
 
-
-class JobStatus(enum.StrEnum):
-    """Status enum for scheduled automation jobs."""
-
-    PENDING = "PENDING"
-    RUNNING = "RUNNING"
-    COMPLETED = "COMPLETED"
-    FAILED = "FAILED"
-    CANCELLED = "CANCELLED"
+__all__ = ["JobStatus", "JobType", "ScheduledJob"]
 
 
 class ScheduledJob(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     """Job record scheduled for execution (e.g. Tatkal preparation or execution)."""
 
     __tablename__ = "scheduled_jobs"
+
+    __table_args__ = (
+        Index("ix_scheduled_jobs_user_status", "user_id", "status"),
+        Index("ix_scheduled_jobs_status_execute_at", "status", "execute_at"),
+    )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         GUID(),
@@ -44,6 +41,7 @@ class ScheduledJob(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     job_type: Mapped[str] = mapped_column(
         String(50),
+        default=JobType.TATKAL_BOOKING.value,
         nullable=False,
     )
     execute_at: Mapped[datetime] = mapped_column(
@@ -53,9 +51,39 @@ class ScheduledJob(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     status: Mapped[JobStatus] = mapped_column(
         Enum(JobStatus, name="job_status_enum", native_enum=False),
-        default=JobStatus.PENDING,
+        default=JobStatus.SCHEDULED,
         index=True,
         nullable=False,
+    )
+
+    # Tatkal and Execution Metadata (Phase 05 extensions)
+    tatkal_class: Mapped[str | None] = mapped_column(
+        String(10),
+        nullable=True,
+    )
+    tatkal_quota: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+    route_summary: Mapped[str | None] = mapped_column(
+        String(200),
+        nullable=True,
+    )
+    started_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    error_code: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True,
+    )
+    error_message: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
     )
 
     # Relationships
@@ -67,3 +95,8 @@ class ScheduledJob(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         "Booking",
         back_populates="scheduled_jobs",
     )
+
+    @property
+    def scheduled_for(self) -> datetime:
+        """Alias for execute_at for clean domain alignment."""
+        return self.execute_at

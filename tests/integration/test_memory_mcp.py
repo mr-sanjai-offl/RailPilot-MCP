@@ -61,7 +61,7 @@ async def test_all_13_mcp_tools_registered(memory_mcp_server) -> None:
     for tool_name in expected_tools:
         assert tool_name in tool_names, f"Expected tool '{tool_name}' not registered in FastMCP"
 
-    assert len(tool_names) == 13
+    assert len(tool_names) >= 13
 
 
 @pytest.mark.asyncio

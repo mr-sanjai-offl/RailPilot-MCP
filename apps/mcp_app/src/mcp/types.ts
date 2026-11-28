@@ -172,3 +172,38 @@ export interface ForgetMemoryArgs {
   memory_id?: string;
   key?: string;
 }
+
+// Phase 05 Tatkal Scheduler Types
+export type JobStatusType =
+  | "SCHEDULED"
+  | "PREPARING"
+  | "READY_FOR_HANDOFF"
+  | "USER_ACTION_REQUIRED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "FAILED"
+  | "EXPIRED";
+
+export interface ScheduledJob {
+  job_id: string;
+  booking_id?: string | null;
+  status: JobStatusType;
+  scheduled_for: string;
+  class?: string | null;
+  quota?: string | null;
+  route_summary?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+  error_code?: string | null;
+  error_message?: string | null;
+}
+
+export interface ScheduleTatkalArgs {
+  booking_id: string;
+  user_id?: string;
+}
+
+export interface CancelScheduledJobArgs {
+  job_id: string;
+  user_id: string;
+}

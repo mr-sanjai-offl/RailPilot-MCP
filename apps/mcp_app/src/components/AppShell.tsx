@@ -5,6 +5,8 @@ interface AppShellProps {
   serviceStatus?: "ready" | "degraded" | "not_ready";
   onReset?: () => void;
   onOpenPreferences?: () => void;
+  onToggleScheduler?: () => void;
+  isSchedulerActive?: boolean;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -12,6 +14,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   serviceStatus = "ready",
   onReset,
   onOpenPreferences,
+  onToggleScheduler,
+  isSchedulerActive = false,
 }) => {
   return (
     <div className="railpilot-shell">
@@ -36,6 +40,17 @@ export const AppShell: React.FC<AppShellProps> = ({
             <span className="status-dot" aria-hidden="true"></span>
             <span className="status-label">{serviceStatus.toUpperCase()}</span>
           </div>
+
+          {onToggleScheduler && (
+            <button
+              type="button"
+              className={`btn btn-sm ${isSchedulerActive ? "btn-primary" : "btn-secondary"}`}
+              onClick={onToggleScheduler}
+              aria-label="Toggle Tatkal scheduler"
+            >
+              ⏰ Tatkal Scheduler
+            </button>
+          )}
 
           {onOpenPreferences && (
             <button

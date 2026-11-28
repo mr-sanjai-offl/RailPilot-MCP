@@ -12,9 +12,11 @@ from railpilot.database.session import DatabaseManager, get_db_manager
 from railpilot.memory.service import MemoryService
 from railpilot.railway.base import RailwayProvider
 from railpilot.railway.mock import MockRailwayProvider
+from railpilot.scheduler.service import TatkalSchedulerService
 from railpilot.server.tools.booking import register_booking_tools
 from railpilot.server.tools.memory import register_memory_tools
 from railpilot.server.tools.passengers import register_passenger_tools
+from railpilot.server.tools.scheduler import register_scheduler_tools
 from railpilot.server.tools.trains import register_train_tools
 from railpilot.services.passenger import PassengerService
 from railpilot.services.status import StatusService
@@ -26,6 +28,8 @@ def create_mcp_server(
     settings: Settings | None = None,
     db_manager: DatabaseManager | None = None,
     railway_provider: RailwayProvider | None = None,
+    memory_service: MemoryService | None = None,
+    scheduler_service: TatkalSchedulerService | None = None,
 ) -> FastMCP:
     """Instantiate and configure the RailPilot FastMCP server with all domain tools."""
     app_settings = settings or get_settings()
@@ -39,8 +43,13 @@ def create_mcp_server(
         passenger_service=passenger_service,
         settings=app_settings,
     )
-    memory_service = MemoryService(
+    active_memory = memory_service or MemoryService(
         db_manager=active_db,
+        settings=app_settings,
+    )
+    active_scheduler = scheduler_service or TatkalSchedulerService(
+        db_manager=active_db,
+        booking_service=booking_service,
         settings=app_settings,
     )
 
@@ -69,9 +78,12 @@ def create_mcp_server(
     register_booking_tools(server, booking_service)
 
     # 3. Register Phase 04 Memory Tools
-    register_memory_tools(server, memory_service)
+    register_memory_tools(server, active_memory)
 
-    # 4. Register Phase 03 MCP App Presentation Resource
+    # 4. Register Phase 05 Scheduler Tools
+    register_scheduler_tools(server, active_scheduler)
+
+    # 5. Register Phase 03 MCP App Presentation Resource
     app_dist_path = Path(__file__).resolve().parents[3] / "apps" / "mcp_app" / "dist" / "index.html"
 
     @server.resource(

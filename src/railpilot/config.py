@@ -75,6 +75,20 @@ class Settings(BaseSettings):
         description="Short-lived Redis cache TTL for memories in seconds",
     )
 
+    # Tatkal Scheduler (Phase 05)
+    SCHEDULER_ENABLED: bool = Field(
+        default=True,
+        description="Enable background Tatkal scheduler worker",
+    )
+    SCHEDULER_POLL_INTERVAL_SECONDS: int = Field(
+        default=30,
+        description="Fallback poll interval for due jobs in seconds",
+    )
+    SCHEDULER_LOCK_TTL_SECONDS: int = Field(
+        default=120,
+        description="Redis distributed lock TTL for Tatkal jobs in seconds",
+    )
+
     @property
     def is_development(self) -> bool:
         """Check if environment is development."""

@@ -16,6 +16,7 @@ import {
   PrepareBookingArgs,
   RememberPreferenceArgs,
   SaveBookingArgs,
+  ScheduledJob,
   SearchTrainsArgs,
   SelectPassengersArgs,
   SelectTrainArgs,
@@ -161,6 +162,53 @@ export class McpToolService {
       query,
       limit,
     });
+  }
+
+  // Phase 05 Tatkal Scheduler Tools
+  async scheduleTatkal(
+    bookingId: string,
+    userId?: string
+  ): Promise<McpResponse<{ job_id: string; status: string; scheduled_for: string; class: string; is_duplicate?: boolean }>> {
+    return this.client.callTool<{ job_id: string; status: string; scheduled_for: string; class: string; is_duplicate?: boolean }>(
+      "schedule_tatkal_booking",
+      {
+        booking_id: bookingId,
+        ...(userId && { user_id: userId }),
+      }
+    );
+  }
+
+  async getScheduledJobs(
+    userId: string,
+    status?: string
+  ): Promise<McpResponse<{ jobs: ScheduledJob[]; count: number }>> {
+    return this.client.callTool<{ jobs: ScheduledJob[]; count: number }>("get_scheduled_jobs", {
+      user_id: userId,
+      ...(status && { status }),
+    });
+  }
+
+  async getScheduledJob(
+    jobId: string,
+    userId: string
+  ): Promise<McpResponse<{ job: ScheduledJob }>> {
+    return this.client.callTool<{ job: ScheduledJob }>("get_scheduled_job", {
+      job_id: jobId,
+      user_id: userId,
+    });
+  }
+
+  async cancelScheduledJob(
+    jobId: string,
+    userId: string
+  ): Promise<McpResponse<{ job_id: string; status: string; cancelled: boolean }>> {
+    return this.client.callTool<{ job_id: string; status: string; cancelled: boolean }>(
+      "cancel_scheduled_job",
+      {
+        job_id: jobId,
+        user_id: userId,
+      }
+    );
   }
 }
 
