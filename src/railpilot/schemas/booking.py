@@ -5,8 +5,8 @@ from datetime import date
 
 from pydantic import Field
 
-from railpilot.database.models.booking import BookingStatus
 from railpilot.schemas.common import IdentifiableSchema, RailPilotBaseSchema, TimestampedSchema
+from railpilot.schemas.enums import BookingStatus
 
 
 class BookingBase(RailPilotBaseSchema):

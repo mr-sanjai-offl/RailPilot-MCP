@@ -6,35 +6,118 @@ from typing import Any
 class RailPilotError(Exception):
     """Base exception for all RailPilot errors."""
 
-    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        code: str = "INTERNAL_ERROR",
+        details: dict[str, Any] | None = None,
+    ) -> None:
         super().__init__(message)
         self.message = message
+        self.code = code
         self.details = details or {}
 
 
 class ConfigurationError(RailPilotError):
     """Raised when environment or application configuration is invalid."""
 
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="CONFIGURATION_ERROR", details=details)
+
 
 class DatabaseError(RailPilotError):
     """Raised when a database connection or query failure occurs."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="DATABASE_ERROR", details=details)
 
 
 class ValidationError(RailPilotError):
     """Raised when domain or schema validation fails."""
 
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="VALIDATION_ERROR", details=details)
+
+
+class StationNotFoundError(RailPilotError):
+    """Raised when a railway station code or name cannot be resolved."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="STATION_NOT_FOUND", details=details)
+
+
+class TrainNotFoundError(RailPilotError):
+    """Raised when a requested train number does not exist or is not available on route."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="TRAIN_NOT_FOUND", details=details)
+
+
+class AvailabilityUnavailableError(RailPilotError):
+    """Raised when seat availability cannot be retrieved for class/quota."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="AVAILABILITY_UNAVAILABLE", details=details)
+
+
+class PassengerNotFoundError(RailPilotError):
+    """Raised when passenger ID is not found or does not belong to the user."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="PASSENGER_NOT_FOUND", details=details)
+
+
+class BookingNotFoundError(RailPilotError):
+    """Raised when booking record cannot be located for user."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BOOKING_NOT_FOUND", details=details)
+
+
+class InvalidStateTransitionError(RailPilotError):
+    """Raised when an illegal booking workflow state transition is attempted."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="INVALID_STATE_TRANSITION", details=details)
+
+
+class UnauthorizedResourceError(RailPilotError):
+    """Raised when a user attempts to access a resource belonging to another user."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="UNAUTHORIZED_RESOURCE", details=details)
+
+
+class RailwayProviderError(RailPilotError):
+    """Raised when an external railway provider communication error occurs."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="PROVIDER_ERROR", details=details)
+
 
 class BookingError(RailPilotError):
     """Raised when a booking domain rule or operation fails."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BOOKING_ERROR", details=details)
 
 
 class SchedulerError(RailPilotError):
     """Raised when a job scheduling error occurs."""
 
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="SCHEDULER_ERROR", details=details)
+
 
 class BrowserError(RailPilotError):
     """Raised when a browser automation or session handoff error occurs."""
 
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BROWSER_ERROR", details=details)
+
 
 class ExternalServiceError(RailPilotError):
     """Raised when an external dependency (PostgreSQL, Redis, etc.) fails."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="EXTERNAL_SERVICE_ERROR", details=details)

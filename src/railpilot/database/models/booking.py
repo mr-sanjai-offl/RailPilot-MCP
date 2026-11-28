@@ -1,32 +1,21 @@
 """Booking database model."""
 
-import enum
 import uuid
 from datetime import date
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Date, Enum, ForeignKey, String
+from sqlalchemy import JSON, Date, Enum, Float, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from railpilot.database.base import GUID, Base, TimestampMixin, UUIDPrimaryKeyMixin
+from railpilot.schemas.enums import BookingStatus, BookingWorkflowState
 
 if TYPE_CHECKING:
     from railpilot.database.models.booking_state import BookingState
     from railpilot.database.models.scheduled_job import ScheduledJob
     from railpilot.database.models.user import User
 
-
-class BookingStatus(enum.StrEnum):
-    """Lifecycle states of a booking transaction."""
-
-    DRAFT = "DRAFT"
-    PREPARING = "PREPARING"
-    READY = "READY"
-    USER_CONFIRMED = "USER_CONFIRMED"
-    HANDED_OFF = "HANDED_OFF"
-    COMPLETED = "COMPLETED"
-    FAILED = "FAILED"
-    CANCELLED = "CANCELLED"
+__all__ = ["Booking", "BookingStatus"]
 
 
 class Booking(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -67,6 +56,29 @@ class Booking(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         default=BookingStatus.DRAFT,
         nullable=False,
         index=True,
+    )
+    workflow_state: Mapped[BookingWorkflowState] = mapped_column(
+        Enum(BookingWorkflowState, name="booking_workflow_state_enum", native_enum=False),
+        default=BookingWorkflowState.IDLE,
+        nullable=False,
+        index=True,
+    )
+    train_number: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+    train_name: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+    fare: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+    passenger_ids: Mapped[list[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
     )
 
     # Relationships

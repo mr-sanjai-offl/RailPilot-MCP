@@ -9,7 +9,7 @@
 **RailPilot MCP** is a production-grade conversational railway booking platform built on the Model Context Protocol (MCP). It provides a reliable, deterministic backend designed for conversational train discovery, preference management, Tatkal scheduling, and human-in-the-loop railway booking.
 
 > [!NOTE]
-> **Phase 01 Foundation**: This phase establishes the architecture, database models, async session management, Alembic migrations, Redis caching foundation, structured logging, health probes, and basic MCP server diagnostics. Real IRCTC automation, payment processing, CAPTCHA bypass, and browser execution are strictly deferred to future phases.
+> **Phase 01 & Phase 02 Foundation**: Established core architecture, database models, async session management, Alembic migrations, Redis caching, structured logging, health probes, railway provider abstraction (`MockRailwayProvider`), deterministic station resolver, booking state machine, and low-token FastMCP tools. Real IRCTC automation, payment processing, CAPTCHA bypass, and live browser execution are strictly out of scope.
 
 ---
 
@@ -20,11 +20,14 @@ MCP Host / Chat Interface (Claude, Cursor, Antigravity)
                         │
                         ▼
                RailPilot MCP Server
+            (FastMCP 8 Domain Tools)
                         │
+                        ▼
+            Booking & Passenger Services
          ┌──────────────┴──────────────┐
          ▼                             ▼
-   Booking Engine                Memory Engine
-   (Deterministic State)         (Preferences & Context)
+   Booking State Machine       Railway Provider
+   (IDLE -> REVIEW -> READY)    (MockRailwayProvider)
          │                             │
          └──────────────┬──────────────┘
                         │
@@ -32,16 +35,10 @@ MCP Host / Chat Interface (Claude, Cursor, Antigravity)
              PostgreSQL 16 + pgvector
                         │
                         ▼
-                  Redis Cache
+                   Redis Cache
                         │
                         ▼
-            Scheduler / Jobs (Tatkal)
-                        │
-                        ▼
-              Browser Session / Mock
-                        │
-                        ▼
-                  Human in the Loop
+            Scheduler / Browser (Future)
 ```
 
 ---
@@ -49,13 +46,16 @@ MCP Host / Chat Interface (Claude, Cursor, Antigravity)
 ## Features
 
 - [x] **Async Architecture**: Fully non-blocking I/O using FastAPI, SQLAlchemy 2.x async, and asyncpg.
-- [x] **Database & Migrations**: PostgreSQL schema managed via Alembic with UUID primary keys and relational integrity.
+- [x] **Database & Migrations**: PostgreSQL schema managed via Alembic with UUID primary keys and relational integrity (`001_initial`, `002_booking_domain`).
 - [x] **pgvector Ready**: Native database schema designed for semantic memory and passenger preferences.
 - [x] **Redis Layer**: Asynchronous connection pooling for distributed locks, caching, and state management.
-- [x] **Thin MCP Layer**: Model Context Protocol server exposing low-token diagnostic tools (`railpilot_status`).
+- [x] **Railway Provider Abstraction**: Clean provider protocol with deterministic `MockRailwayProvider` supporting realistic train schedules and availability.
+- [x] **Station Resolver**: Deterministic alias resolver supporting variations like `Erode`, `ERD`, `Erode Junction`, `Chennai`, `MAS`, `Central`, `CBE`.
+- [x] **Deterministic State Machine**: Strict 12-state workflow machine enforcing valid sequential transitions (`IDLE` -> `COLLECTING_DETAILS` -> `SEARCHING` -> `TRAIN_SELECTED` -> `PASSENGERS_READY` -> `REVIEW`).
+- [x] **Production MCP Tools**: Low-token JSON tools with compact responses and structured error envelopes (`search_trains`, `get_availability`, `get_passengers`, `get_booking_context`, `select_train`, `select_passengers`, `prepare_booking`, `save_booking`, `railpilot_status`).
+- [x] **User Isolation**: Comprehensive data boundary checks preventing cross-user passenger or booking access.
 - [x] **Structured Logging & Redaction**: Automatic redaction of passwords, tokens, cookies, and sensitive credentials.
 - [x] **Health & Readiness Probes**: `/health` for liveness and `/ready` with dependency checks.
-- [ ] *Planned (Phase 02)*: Conversational MCP booking tools & train schedule querying.
 - [ ] *Planned (Phase 03)*: MCP App interactive UI components.
 - [ ] *Planned (Phase 04)*: Semantic memory engine with pgvector embeddings.
 - [ ] *Planned (Phase 05)*: Tatkal preparation and execution scheduler.
