@@ -17,6 +17,18 @@ async def test_mcp_server_initialization() -> None:
 
 
 @pytest.mark.asyncio
+async def test_mcp_app_resource_registered() -> None:
+    """Test that ui://railpilot/app.html resource is registered on the FastMCP server."""
+    server = create_mcp_server()
+    resources = await server.list_resources()
+    resource_uris = [str(r.uri) for r in resources]
+    assert "ui://railpilot/app.html" in resource_uris
+    content = await server.read_resource("ui://railpilot/app.html")
+    assert content is not None
+    assert "RailPilot MCP App" in str(content)
+
+
+@pytest.mark.asyncio
 async def test_status_service() -> None:
     """Test StatusService diagnostics."""
     mock_db = AsyncMock()

@@ -1,6 +1,7 @@
 """FastMCP server foundation for RailPilot."""
 
 import logging
+from pathlib import Path
 from typing import Any
 
 from fastmcp import FastMCP
@@ -60,6 +61,26 @@ def create_mcp_server(
     register_train_tools(server, booking_service)
     register_passenger_tools(server, passenger_service)
     register_booking_tools(server, booking_service)
+
+    # 3. Register Phase 03 MCP App Presentation Resource
+    app_dist_path = Path(__file__).resolve().parents[3] / "apps" / "mcp_app" / "dist" / "index.html"
+
+    @server.resource(
+        "ui://railpilot/app.html",
+        name="RailPilot Booking UI",
+        mime_type="text/html;profile=mcp-app",
+        meta={"ui": {"prefersBorder": False}},
+    )
+    def railpilot_app_ui() -> str:
+        """Return the compiled self-contained interactive RailPilot MCP App."""
+        if app_dist_path.exists():
+            return app_dist_path.read_text(encoding="utf-8")
+        return (
+            "<!DOCTYPE html><html><body>"
+            "<h3>RailPilot MCP App</h3>"
+            "<p>Interactive booking UI resource ready.</p>"
+            "</body></html>"
+        )
 
     return server
 

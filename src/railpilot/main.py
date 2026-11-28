@@ -2,9 +2,10 @@
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from railpilot.config import Settings, get_settings
 from railpilot.database.session import get_db_manager
@@ -58,6 +59,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Health & Diagnostics Endpoints
     app.include_router(health_router)
+
+    # MCP App Web UI Endpoint (Phase 03)
+    app_dist_path = Path(__file__).resolve().parents[2] / "apps" / "mcp_app" / "dist" / "index.html"
+
+    @app.get("/app", response_class=HTMLResponse, include_in_schema=False)
+    @app.get("/ui", response_class=HTMLResponse, include_in_schema=False)
+    async def serve_mcp_app() -> HTMLResponse:
+        """Serve the interactive RailPilot MCP App presentation layer."""
+        if app_dist_path.exists():
+            return HTMLResponse(content=app_dist_path.read_text(encoding="utf-8"))
+        return HTMLResponse(
+            content=(
+                "<!DOCTYPE html><html><body>"
+                "<h3>RailPilot MCP App</h3>"
+                "<p>Interactive booking UI resource ready.</p>"
+                "</body></html>"
+            )
+        )
 
     # Global Exception Handlers
     @app.exception_handler(RailPilotError)

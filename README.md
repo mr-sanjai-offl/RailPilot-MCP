@@ -56,7 +56,7 @@ MCP Host / Chat Interface (Claude, Cursor, Antigravity)
 - [x] **User Isolation**: Comprehensive data boundary checks preventing cross-user passenger or booking access.
 - [x] **Structured Logging & Redaction**: Automatic redaction of passwords, tokens, cookies, and sensitive credentials.
 - [x] **Health & Readiness Probes**: `/health` for liveness and `/ready` with dependency checks.
-- [ ] *Planned (Phase 03)*: MCP App interactive UI components.
+- [x] **MCP App Presentation Layer**: Production-grade lightweight UI built with React, TypeScript, and Vite, packaged via `vite-plugin-singlefile` into an SEP-1865 compliant MCP App resource (`ui://railpilot/app.html`).
 - [ ] *Planned (Phase 04)*: Semantic memory engine with pgvector embeddings.
 - [ ] *Planned (Phase 05)*: Tatkal preparation and execution scheduler.
 - [ ] *Planned (Phase 06)*: Browser session handoff with human-in-the-loop authorization.

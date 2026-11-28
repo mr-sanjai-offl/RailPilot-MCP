@@ -1,0 +1,396 @@
+/**
+ * Lightweight MCP Client bridge.
+ * Interacts with MCP Host via standard postMessage JSON-RPC (SEP-1865)
+ * and provides mock fallback for standalone browser preview & local testing.
+ */
+
+import {
+  Availability,
+  BookingContext,
+  GetAvailabilityArgs,
+  McpResponse,
+  Passenger,
+  SaveBookingArgs,
+  SearchTrainsArgs,
+  SelectPassengersArgs,
+  SelectTrainArgs,
+  SystemStatus,
+  TrainResult,
+} from "./types";
+
+export interface IMcpClient {
+  callTool<T>(name: string, args: Record<string, unknown>): Promise<McpResponse<T>>;
+}
+
+/**
+ * Deterministic Mock Client for standalone development and Vitest tests.
+ * Mirrors MockRailwayProvider and BookingService data.
+ */
+export class MockMcpClient implements IMcpClient {
+  private currentBooking: BookingContext = {
+    booking_id: "mock-booking-001",
+    workflow_state: "IDLE",
+    journey_date: new Date(Date.now() + 86400000).toISOString().split("T")[0],
+    source: "ED",
+    destination: "MAS",
+    travel_class: "3A",
+    quota: "GENERAL",
+    train_number: null,
+    train_name: null,
+    fare: null,
+    passenger_ids: [],
+    passenger_count: 0,
+  };
+
+  private passengers: Passenger[] = [
+    {
+      id: "pass-001",
+      name: "Ravi Kumar",
+      age: 34,
+      gender: "M",
+      berth_preference: "LOWER",
+      senior_citizen: false,
+    },
+    {
+      id: "pass-002",
+      name: "Ananya Sharma",
+      age: 29,
+      gender: "F",
+      berth_preference: "SIDE_LOWER",
+      senior_citizen: false,
+    },
+    {
+      id: "pass-003",
+      name: "Lakshmi Narayanan",
+      age: 63,
+      gender: "F",
+      berth_preference: "LOWER",
+      senior_citizen: true,
+    },
+  ];
+
+  async callTool<T>(name: string, args: Record<string, unknown>): Promise<McpResponse<T>> {
+    // Artificial small delay for UI realism
+    await new Promise((r) => setTimeout(r, 150));
+
+    switch (name) {
+      case "railpilot_status": {
+        const status: SystemStatus = {
+          service: "railpilot",
+          version: "0.1.0",
+          environment: "development",
+          status: "ready",
+        };
+        return { status: "ok", data: status as unknown as T };
+      }
+
+      case "search_trains": {
+        const { source, destination } = args as unknown as SearchTrainsArgs;
+        const normSrc = (source || "").toUpperCase();
+        const normDst = (destination || "").toUpperCase();
+
+        if (normSrc.includes("UNKNOWN") || normDst.includes("UNKNOWN")) {
+          return {
+            status: "error",
+            error: {
+              code: "STATION_NOT_FOUND",
+              message: `Station '${source}' or '${destination}' not found. Try Erode (ED) or Chennai (MAS).`,
+            },
+          };
+        }
+
+        const trains: TrainResult[] = [
+          {
+            train_number: "12674",
+            train_name: "Cheran Superfast Express",
+            source: "ED",
+            destination: "MAS",
+            departure: "22:50",
+            arrival: "07:00",
+            duration_minutes: 490,
+          },
+          {
+            train_number: "12676",
+            train_name: "Kovai Superfast Express",
+            source: "ED",
+            destination: "MAS",
+            departure: "16:05",
+            arrival: "22:50",
+            duration_minutes: 405,
+          },
+          {
+            train_number: "22638",
+            train_name: "West Coast Superfast Express",
+            source: "ED",
+            destination: "MAS",
+            departure: "02:15",
+            arrival: "10:15",
+            duration_minutes: 480,
+          },
+        ];
+        return { status: "ok", data: { trains } as unknown as T };
+      }
+
+      case "get_availability": {
+        const { train_number, journey_date, travel_class, quota } =
+          args as unknown as GetAvailabilityArgs;
+        if (train_number === "99999") {
+          return {
+            status: "error",
+            error: {
+              code: "TRAIN_NOT_FOUND",
+              message: `Train ${train_number} not found.`,
+            },
+          };
+        }
+
+        const avail: Availability = {
+          train_number,
+          journey_date,
+          travel_class: travel_class || "3A",
+          quota: quota || "GENERAL",
+          status: "AVAILABLE",
+          available_count: 42,
+          fare: 850.0,
+        };
+        return { status: "ok", data: { availability: avail } as unknown as T };
+      }
+
+      case "get_passengers": {
+        return { status: "ok", data: { passengers: this.passengers } as unknown as T };
+      }
+
+      case "get_booking_context": {
+        return { status: "ok", data: { ...this.currentBooking } as unknown as T };
+      }
+
+      case "select_train": {
+        const { train_number, travel_class, quota } = args as unknown as SelectTrainArgs;
+        this.currentBooking.train_number = train_number;
+        this.currentBooking.train_name =
+          train_number === "12674"
+            ? "Cheran Superfast Express"
+            : train_number === "12676"
+              ? "Kovai Superfast Express"
+              : "West Coast Superfast Express";
+        this.currentBooking.travel_class = travel_class || "3A";
+        this.currentBooking.quota = quota || "GENERAL";
+        this.currentBooking.fare = 850.0;
+        this.currentBooking.workflow_state = "TRAIN_SELECTED";
+
+        return {
+          status: "ok",
+          data: {
+            booking_id: this.currentBooking.booking_id,
+            workflow_state: this.currentBooking.workflow_state,
+            train_number,
+            train_name: this.currentBooking.train_name,
+            travel_class: this.currentBooking.travel_class,
+            quota: this.currentBooking.quota,
+            fare: this.currentBooking.fare,
+          } as unknown as T,
+        };
+      }
+
+      case "select_passengers": {
+        const { passenger_ids } = args as unknown as SelectPassengersArgs;
+        this.currentBooking.passenger_ids = passenger_ids;
+        this.currentBooking.passenger_count = passenger_ids.length;
+        this.currentBooking.workflow_state = "PASSENGERS_READY";
+
+        return {
+          status: "ok",
+          data: {
+            booking_id: this.currentBooking.booking_id,
+            workflow_state: this.currentBooking.workflow_state,
+            passenger_count: passenger_ids.length,
+            passenger_ids,
+          } as unknown as T,
+        };
+      }
+
+      case "prepare_booking": {
+        const missing: string[] = [];
+        if (!this.currentBooking.train_number) missing.push("train_number");
+        if (
+          !this.currentBooking.passenger_ids ||
+          this.currentBooking.passenger_ids.length === 0
+        ) {
+          missing.push("passenger_ids");
+        }
+
+        if (missing.length > 0) {
+          return {
+            status: "incomplete",
+            missing,
+          };
+        }
+
+        this.currentBooking.workflow_state = "REVIEW";
+        return {
+          status: "ok",
+          data: {
+            booking_id: this.currentBooking.booking_id,
+            workflow_state: this.currentBooking.workflow_state,
+            summary: {
+              route: `${this.currentBooking.source} -> ${this.currentBooking.destination}`,
+              date: this.currentBooking.journey_date,
+              train: `${this.currentBooking.train_number} - ${this.currentBooking.train_name}`,
+              class_quota: `${this.currentBooking.travel_class} (${this.currentBooking.quota})`,
+              passengers: this.currentBooking.passenger_ids?.length || 0,
+              total_fare: (this.currentBooking.fare || 850) * (this.currentBooking.passenger_ids?.length || 1),
+            },
+          } as unknown as T,
+        };
+      }
+
+      case "save_booking": {
+        const { source, destination, journey_date, travel_class, quota } =
+          args as unknown as SaveBookingArgs;
+        this.currentBooking = {
+          booking_id: `booking-${Date.now().toString(36)}`,
+          workflow_state: "IDLE",
+          source,
+          destination,
+          journey_date,
+          travel_class: travel_class || "3A",
+          quota: quota || "GENERAL",
+          train_number: null,
+          train_name: null,
+          fare: null,
+          passenger_ids: [],
+          passenger_count: 0,
+        };
+
+        return {
+          status: "ok",
+          data: {
+            booking_id: this.currentBooking.booking_id,
+            workflow_state: "IDLE",
+          } as unknown as T,
+        };
+      }
+
+      default:
+        return {
+          status: "error",
+          error: {
+            code: "UNKNOWN_TOOL",
+            message: `Tool '${name}' is not recognized by the MCP server.`,
+          },
+        };
+    }
+  }
+}
+
+/**
+ * Host PostMessage MCP Client.
+ * When embedded in an MCP Host iframe, communicates via JSON-RPC 2.0.
+ */
+export class PostMessageMcpClient implements IMcpClient {
+  private requestId = 0;
+  private pendingRequests = new Map<
+    number | string,
+    { resolve: (val: any) => void; reject: (err: any) => void }
+  >();
+
+  constructor() {
+    window.addEventListener("message", this.handleMessage.bind(this));
+  }
+
+  private handleMessage(event: MessageEvent) {
+    const data = event.data;
+    if (!data || typeof data !== "object") return;
+
+    if (data.id !== undefined && this.pendingRequests.has(data.id)) {
+      const { resolve, reject } = this.pendingRequests.get(data.id)!;
+      this.pendingRequests.delete(data.id);
+
+      if (data.error) {
+        reject(data.error);
+      } else {
+        resolve(data.result);
+      }
+    }
+  }
+
+  async callTool<T>(name: string, args: Record<string, unknown>): Promise<McpResponse<T>> {
+    const id = ++this.requestId;
+    const message = {
+      jsonrpc: "2.0",
+      id,
+      method: "tools/call",
+      params: {
+        name,
+        arguments: args,
+      },
+    };
+
+    return new Promise<McpResponse<T>>((resolve) => {
+      // Timeout guard (10 seconds)
+      const timer = setTimeout(() => {
+        if (this.pendingRequests.has(id)) {
+          this.pendingRequests.delete(id);
+          resolve({
+            status: "error",
+            error: {
+              code: "TIMEOUT",
+              message: `Call to tool '${name}' timed out after 10 seconds.`,
+            },
+          });
+        }
+      }, 10000);
+
+      this.pendingRequests.set(id, {
+        resolve: (result) => {
+          clearTimeout(timer);
+          try {
+            // Unpack content text if JSON stringified
+            if (result?.content?.[0]?.text) {
+              const parsed = JSON.parse(result.content[0].text);
+              resolve(parsed as McpResponse<T>);
+              return;
+            }
+            if (result?.structuredContent) {
+              resolve(result.structuredContent as McpResponse<T>);
+              return;
+            }
+            resolve(result as McpResponse<T>);
+          } catch {
+            resolve({
+              status: "error",
+              error: {
+                code: "PARSE_ERROR",
+                message: "Failed to parse tool execution response.",
+              },
+            });
+          }
+        },
+        reject: (err) => {
+          clearTimeout(timer);
+          resolve({
+            status: "error",
+            error: {
+              code: "HOST_RPC_ERROR",
+              message: err?.message || String(err),
+            },
+          });
+        },
+      });
+
+      window.parent.postMessage(message, "*");
+    });
+  }
+}
+
+/**
+ * Creates the appropriate McpClient based on environment.
+ */
+export function getMcpClient(): IMcpClient {
+  // If running embedded in an iframe with a parent window
+  if (typeof window !== "undefined" && window.parent && window.parent !== window) {
+    return new PostMessageMcpClient();
+  }
+  // Standalone preview or test fallback
+  return new MockMcpClient();
+}

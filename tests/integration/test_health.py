@@ -43,3 +43,17 @@ async def test_ready_endpoint_unhealthy_database(test_client: AsyncClient) -> No
         data = response.json()
         assert data["status"] == "not_ready"
         assert data["dependencies"]["database"]["status"] == "unhealthy"
+
+
+@pytest.mark.asyncio
+async def test_serve_mcp_app_endpoint(test_client: AsyncClient) -> None:
+    """Test that GET /app and /ui return HTTP 200 with HTML content."""
+    res_app = await test_client.get("/app")
+    assert res_app.status_code == 200
+    assert "text/html" in res_app.headers["content-type"]
+    assert "RailPilot MCP App" in res_app.text
+
+    res_ui = await test_client.get("/ui")
+    assert res_ui.status_code == 200
+    assert "text/html" in res_ui.headers["content-type"]
+    assert "RailPilot MCP App" in res_ui.text
