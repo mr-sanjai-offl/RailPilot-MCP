@@ -980,3 +980,135 @@ body {
   text-align: center;
   line-height: 1.4;
 }
+
+/* Preferences Modal & Memory Management */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-card {
+  background-color: var(--rp-bg-card);
+  border-radius: var(--rp-radius);
+  box-shadow: var(--rp-shadow-md);
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rp-border);
+}
+
+.modal-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--rp-text-main);
+}
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--rp-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--rp-radius-sm);
+}
+
+.btn-icon:hover {
+  color: var(--rp-text-main);
+  background-color: var(--rp-bg-subtle);
+}
+
+.modal-body {
+  overflow-y: auto;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-desc {
+  font-size: 0.8125rem;
+  color: var(--rp-text-muted);
+  line-height: 1.4;
+}
+
+.memory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memory-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius-sm);
+  background-color: var(--rp-bg-primary);
+}
+
+.memory-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.memory-key {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  background-color: var(--rp-bg-subtle);
+  padding: 2px 6px;
+  border-radius: var(--rp-radius-sm);
+}
+
+.memory-val {
+  font-size: 0.8125rem;
+  color: var(--rp-text-main);
+}
+
+.memory-type-badge {
+  font-size: 0.6875rem;
+  color: var(--rp-text-muted);
+  background-color: var(--rp-bg-card);
+  border: 1px solid var(--rp-border);
+  padding: 1px 5px;
+  border-radius: var(--rp-radius-sm);
+}
+
+.preference-form {
+  border-top: 1px solid var(--rp-border);
+  padding-top: 14px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--rp-border);
+}

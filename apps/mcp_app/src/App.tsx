@@ -8,6 +8,7 @@ import { TrainList } from "./components/TrainList";
 import { AvailabilityPanel } from "./components/AvailabilityPanel";
 import { PassengerList } from "./components/PassengerList";
 import { BookingReview } from "./components/BookingReview";
+import { PreferencesModal } from "./components/PreferencesModal";
 import { useBookingFlow } from "./state/booking";
 import { McpToolService, defaultMcpTools } from "./mcp/tools";
 import "./styles.css";
@@ -47,6 +48,7 @@ export const App: React.FC<AppProps> = ({
   } = useBookingFlow(toolService, userId);
 
   const [serviceStatus, setServiceStatus] = useState<"ready" | "degraded" | "not_ready">("ready");
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
 
   // Probe MCP status on initial mount
   useEffect(() => {
@@ -67,7 +69,11 @@ export const App: React.FC<AppProps> = ({
   }, [toolService]);
 
   return (
-    <AppShell serviceStatus={serviceStatus} onReset={handleReset}>
+    <AppShell
+      serviceStatus={serviceStatus}
+      onReset={handleReset}
+      onOpenPreferences={() => setIsPreferencesOpen(true)}
+    >
       {/* 1. Visual Stepper matching engine state */}
       <BookingProgress
         currentStep={step}
@@ -146,6 +152,14 @@ export const App: React.FC<AppProps> = ({
           isLoading={loadingAction === "preparing" || loadingAction === "handoff"}
         />
       )}
+
+      {/* 5. Memory Preferences Modal */}
+      <PreferencesModal
+        isOpen={isPreferencesOpen}
+        onClose={() => setIsPreferencesOpen(false)}
+        toolService={toolService}
+        userId={userId}
+      />
     </AppShell>
   );
 };

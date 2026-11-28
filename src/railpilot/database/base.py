@@ -8,7 +8,30 @@ from sqlalchemy import DateTime, func
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.ext.asyncio import AsyncAttrs
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy.types import String, TypeDecorator
+from sqlalchemy.types import JSON, String, TypeDecorator
+
+try:
+    from pgvector.sqlalchemy import Vector
+
+    PGVECTOR_AVAILABLE = True
+except ImportError:
+    PGVECTOR_AVAILABLE = False
+
+
+class VectorType(TypeDecorator[Any]):
+    """Platform-independent vector column type using pgvector on Postgres and JSON on SQLite."""
+
+    impl = JSON
+    cache_ok = True
+
+    def __init__(self, dim: int = 384, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.dim = dim
+
+    def load_dialect_impl(self, dialect: Any) -> Any:
+        if dialect.name == "postgresql" and PGVECTOR_AVAILABLE:
+            return dialect.type_descriptor(Vector(self.dim))
+        return dialect.type_descriptor(JSON())
 
 
 class GUID(TypeDecorator[uuid.UUID]):

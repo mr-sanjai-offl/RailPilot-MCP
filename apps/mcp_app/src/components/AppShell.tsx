@@ -4,12 +4,14 @@ interface AppShellProps {
   children: React.ReactNode;
   serviceStatus?: "ready" | "degraded" | "not_ready";
   onReset?: () => void;
+  onOpenPreferences?: () => void;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({
   children,
   serviceStatus = "ready",
   onReset,
+  onOpenPreferences,
 }) => {
   return (
     <div className="railpilot-shell">
@@ -34,6 +36,17 @@ export const AppShell: React.FC<AppShellProps> = ({
             <span className="status-dot" aria-hidden="true"></span>
             <span className="status-label">{serviceStatus.toUpperCase()}</span>
           </div>
+
+          {onOpenPreferences && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onOpenPreferences}
+              aria-label="Open travel preferences"
+            >
+              Preferences
+            </button>
+          )}
 
           {onReset && (
             <button

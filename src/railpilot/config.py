@@ -53,6 +53,28 @@ class Settings(BaseSettings):
     MCP_SERVER_HOST: str = Field(default="0.0.0.0", description="Bind host for the server")
     MCP_SERVER_PORT: int = Field(default=8000, description="Bind port for the server")
 
+    # Memory & Vector Embeddings (Phase 04)
+    EMBEDDING_PROVIDER: Literal["none", "mock", "openai", "sentence-transformers"] = Field(
+        default="none",
+        description="Embedding provider type ('none' for structured-only, 'mock' for local tests)",
+    )
+    EMBEDDING_DIMENSION: int = Field(
+        default=384,
+        description="Vector dimension size for pgvector embeddings",
+    )
+    MEMORY_MAX_RESULTS: int = Field(
+        default=5,
+        description="Maximum number of memories to return in retrieval",
+    )
+    MEMORY_MAX_CONTEXT_CHARS: int = Field(
+        default=1200,
+        description="Maximum character budget for token-efficient memory context",
+    )
+    MEMORY_CACHE_TTL_SECONDS: int = Field(
+        default=300,
+        description="Short-lived Redis cache TTL for memories in seconds",
+    )
+
     @property
     def is_development(self) -> bool:
         """Check if environment is development."""

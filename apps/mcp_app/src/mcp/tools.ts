@@ -7,18 +7,21 @@ import { IMcpClient, getMcpClient } from "./client";
 import {
   Availability,
   BookingContext,
+  ForgetMemoryArgs,
   GetAvailabilityArgs,
   GetBookingContextArgs,
   GetPassengersArgs,
   McpResponse,
   Passenger,
   PrepareBookingArgs,
+  RememberPreferenceArgs,
   SaveBookingArgs,
   SearchTrainsArgs,
   SelectPassengersArgs,
   SelectTrainArgs,
   SystemStatus,
   TrainResult,
+  UserMemory,
 } from "./types";
 
 export class McpToolService {
@@ -116,6 +119,48 @@ export class McpToolService {
         ...(args.quota && { quota: args.quota }),
       }
     );
+  }
+
+  async rememberPreference(
+    args: RememberPreferenceArgs
+  ): Promise<McpResponse<{ saved: boolean }>> {
+    return this.client.callTool<{ saved: boolean }>("remember_preference", {
+      user_id: args.user_id,
+      key: args.key,
+      value: args.value,
+      ...(args.memory_type && { memory_type: args.memory_type }),
+      ...(args.importance && { importance: args.importance }),
+    });
+  }
+
+  async getMemories(
+    userId: string
+  ): Promise<McpResponse<{ memories: UserMemory[] }>> {
+    return this.client.callTool<{ memories: UserMemory[] }>("get_memories", {
+      user_id: userId,
+    });
+  }
+
+  async forgetMemory(
+    args: ForgetMemoryArgs
+  ): Promise<McpResponse<{ forgotten: boolean }>> {
+    return this.client.callTool<{ forgotten: boolean }>("forget_memory", {
+      user_id: args.user_id,
+      ...(args.memory_id && { memory_id: args.memory_id }),
+      ...(args.key && { key: args.key }),
+    });
+  }
+
+  async retrieveMemory(
+    userId: string,
+    query: string,
+    limit: number = 5
+  ): Promise<McpResponse<{ context: string; results: any[] }>> {
+    return this.client.callTool<{ context: string; results: any[] }>("retrieve_memory", {
+      user_id: userId,
+      query,
+      limit,
+    });
   }
 }
 

@@ -16,6 +16,7 @@ import {
   SelectTrainArgs,
   SystemStatus,
   TrainResult,
+  UserMemory,
 } from "./types";
 
 export interface IMcpClient {
@@ -66,6 +67,30 @@ export class MockMcpClient implements IMcpClient {
       gender: "F",
       berth_preference: "LOWER",
       senior_citizen: true,
+    },
+  ];
+
+  private memories: UserMemory[] = [
+    {
+      id: "mem-001",
+      key: "preferred_source",
+      value: "Erode",
+      memory_type: "TRAVEL_PREFERENCE",
+      importance: "HIGH",
+    },
+    {
+      id: "mem-002",
+      key: "preferred_destination",
+      value: "Chennai",
+      memory_type: "TRAVEL_PREFERENCE",
+      importance: "HIGH",
+    },
+    {
+      id: "mem-003",
+      key: "preferred_class",
+      value: "3A",
+      memory_type: "CLASS_PREFERENCE",
+      importance: "MEDIUM",
     },
   ];
 
@@ -267,6 +292,66 @@ export class MockMcpClient implements IMcpClient {
           data: {
             booking_id: this.currentBooking.booking_id,
             workflow_state: "IDLE",
+          } as unknown as T,
+        };
+      }
+
+      case "remember_preference": {
+        const { key, value, memory_type, importance } = args as Record<string, string>;
+        const cleanKey = (key || "").toLowerCase();
+        // Remove existing memory with same key
+        this.memories = this.memories.filter((m) => m.key !== cleanKey);
+        this.memories.push({
+          id: `mem-${Date.now().toString(36)}`,
+          key: cleanKey,
+          value,
+          memory_type: memory_type || "TRAVEL_PREFERENCE",
+          importance: importance || "MEDIUM",
+        });
+        return {
+          status: "ok",
+          data: { saved: true } as unknown as T,
+        };
+      }
+
+      case "get_memories": {
+        return {
+          status: "ok",
+          data: { memories: [...this.memories] } as unknown as T,
+        };
+      }
+
+      case "forget_memory": {
+        const { memory_id, key } = args as Record<string, string>;
+        if (memory_id) {
+          this.memories = this.memories.filter((m) => m.id !== memory_id);
+        } else if (key) {
+          this.memories = this.memories.filter((m) => m.key !== key.toLowerCase());
+        }
+        return {
+          status: "ok",
+          data: { forgotten: true } as unknown as T,
+        };
+      }
+
+      case "retrieve_memory": {
+        const { query } = args as Record<string, string>;
+        const cleanQuery = (query || "").toLowerCase();
+        const matched = this.memories.filter(
+          (m) => cleanQuery.includes(m.key) || cleanQuery.includes(m.value.toLowerCase())
+        );
+        const results = matched.map((m) => ({
+          key: m.key,
+          value: m.value,
+          relevance: 1.0,
+          match_type: "structured",
+        }));
+        const context = results.map((r) => `- ${r.key}: ${r.value}`).join("\n");
+        return {
+          status: "ok",
+          data: {
+            context: context ? `User Preferences:\n${context}` : "",
+            results,
           } as unknown as T,
         };
       }

@@ -74,6 +74,14 @@ export interface SystemStatus {
   status: "ready" | "degraded" | "not_ready";
 }
 
+export interface UserMemory {
+  id: string;
+  key: string;
+  value: string;
+  memory_type: string;
+  importance: string;
+}
+
 // MCP Response Envelopes
 export interface McpSuccessResponse<T> {
   status: "ok";
@@ -149,4 +157,18 @@ export interface SaveBookingArgs {
   journey_date: string;
   travel_class?: string;
   quota?: string;
+}
+
+export interface RememberPreferenceArgs {
+  user_id: string;
+  key: string;
+  value: string;
+  memory_type?: string;
+  importance?: string;
+}
+
+export interface ForgetMemoryArgs {
+  user_id: string;
+  memory_id?: string;
+  key?: string;
 }

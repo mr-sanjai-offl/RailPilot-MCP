@@ -58,6 +58,12 @@ def mock_redis_manager() -> RedisManager:
     """Return a mock Redis manager simulating healthy responses."""
     manager = RedisManager()
     manager._client = AsyncMock()
+
+    async def empty_scan_iter(_match: str = "*"):
+        if False:
+            yield ""
+
+    manager._client.scan_iter = empty_scan_iter
     manager.check_health = AsyncMock(return_value=(True, 0.5, None))  # type: ignore[method-assign]
     manager.get = AsyncMock(return_value="mock_value")  # type: ignore[method-assign]
     manager.set = AsyncMock(return_value=True)  # type: ignore[method-assign]

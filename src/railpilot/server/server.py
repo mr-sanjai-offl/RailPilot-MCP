@@ -9,9 +9,11 @@ from fastmcp import FastMCP
 from railpilot.booking.service import BookingService
 from railpilot.config import Settings, get_settings
 from railpilot.database.session import DatabaseManager, get_db_manager
+from railpilot.memory.service import MemoryService
 from railpilot.railway.base import RailwayProvider
 from railpilot.railway.mock import MockRailwayProvider
 from railpilot.server.tools.booking import register_booking_tools
+from railpilot.server.tools.memory import register_memory_tools
 from railpilot.server.tools.passengers import register_passenger_tools
 from railpilot.server.tools.trains import register_train_tools
 from railpilot.services.passenger import PassengerService
@@ -35,6 +37,10 @@ def create_mcp_server(
         db_manager=active_db,
         railway_provider=active_provider,
         passenger_service=passenger_service,
+        settings=app_settings,
+    )
+    memory_service = MemoryService(
+        db_manager=active_db,
         settings=app_settings,
     )
 
@@ -62,7 +68,10 @@ def create_mcp_server(
     register_passenger_tools(server, passenger_service)
     register_booking_tools(server, booking_service)
 
-    # 3. Register Phase 03 MCP App Presentation Resource
+    # 3. Register Phase 04 Memory Tools
+    register_memory_tools(server, memory_service)
+
+    # 4. Register Phase 03 MCP App Presentation Resource
     app_dist_path = Path(__file__).resolve().parents[3] / "apps" / "mcp_app" / "dist" / "index.html"
 
     @server.resource(
