@@ -10,6 +10,7 @@ import { PassengerList } from "./components/PassengerList";
 import { BookingReview } from "./components/BookingReview";
 import { PreferencesModal } from "./components/PreferencesModal";
 import { TatkalScheduler } from "./components/TatkalScheduler";
+import { BrowserSessionPanel } from "./components/BrowserSessionPanel";
 import { useBookingFlow } from "./state/booking";
 import { McpToolService, defaultMcpTools } from "./mcp/tools";
 import "./styles.css";
@@ -51,6 +52,7 @@ export const App: React.FC<AppProps> = ({
   const [serviceStatus, setServiceStatus] = useState<"ready" | "degraded" | "not_ready">("ready");
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
   const [isSchedulerOpen, setIsSchedulerOpen] = useState(false);
+  const [isBrowserSessionOpen, setIsBrowserSessionOpen] = useState(false);
 
   // Probe MCP status on initial mount
   useEffect(() => {
@@ -77,6 +79,8 @@ export const App: React.FC<AppProps> = ({
       onOpenPreferences={() => setIsPreferencesOpen(true)}
       onToggleScheduler={() => setIsSchedulerOpen((prev) => !prev)}
       isSchedulerActive={isSchedulerOpen}
+      onToggleBrowserSession={() => setIsBrowserSessionOpen((prev) => !prev)}
+      isBrowserSessionActive={isBrowserSessionOpen || step === "HANDOFF"}
     >
       {/* 0. Tatkal Automation Scheduler Drawer / Card */}
       {isSchedulerOpen && (
@@ -84,6 +88,17 @@ export const App: React.FC<AppProps> = ({
           toolService={toolService}
           userId={userId}
           bookingContext={bookingContext}
+          onOpenBrowserSession={() => setIsBrowserSessionOpen(true)}
+        />
+      )}
+
+      {/* 0.1 Browser Session Handoff Panel */}
+      {(isBrowserSessionOpen || step === "HANDOFF") && (
+        <BrowserSessionPanel
+          toolService={toolService}
+          userId={userId}
+          bookingContext={bookingContext}
+          onClose={() => setIsBrowserSessionOpen(false)}
         />
       )}
 

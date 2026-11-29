@@ -7,10 +7,16 @@ import { IMcpClient, getMcpClient } from "./client";
 import {
   Availability,
   BookingContext,
+  BrowserSession,
+  CloseBrowserSessionArgs,
+  CompleteBrowserHandoffArgs,
+  CreateBrowserHandoffArgs,
   ForgetMemoryArgs,
   GetAvailabilityArgs,
   GetBookingContextArgs,
+  GetBrowserSessionArgs,
   GetPassengersArgs,
+  ListBrowserSessionsArgs,
   McpResponse,
   Passenger,
   PrepareBookingArgs,
@@ -207,6 +213,65 @@ export class McpToolService {
       {
         job_id: jobId,
         user_id: userId,
+      }
+    );
+  }
+
+  // Phase 06 Browser Session Tools
+  async createBrowserHandoff(
+    args: CreateBrowserHandoffArgs
+  ): Promise<McpResponse<BrowserSession>> {
+    return this.client.callTool<BrowserSession>("create_browser_handoff", {
+      booking_id: args.booking_id,
+      ...(args.user_id && { user_id: args.user_id }),
+      ...(args.scheduled_job_id && { scheduled_job_id: args.scheduled_job_id }),
+    });
+  }
+
+  async getBrowserSession(
+    args: GetBrowserSessionArgs
+  ): Promise<McpResponse<BrowserSession>> {
+    return this.client.callTool<BrowserSession>("get_browser_session", {
+      session_id: args.session_id,
+      user_id: args.user_id,
+    });
+  }
+
+  async listBrowserSessions(
+    args: ListBrowserSessionsArgs
+  ): Promise<McpResponse<{ sessions: BrowserSession[]; count: number }>> {
+    return this.client.callTool<{ sessions: BrowserSession[]; count: number }>(
+      "list_browser_sessions",
+      {
+        user_id: args.user_id,
+        ...(args.status && { status: args.status }),
+        ...(args.booking_id && { booking_id: args.booking_id }),
+        ...(args.limit && { limit: args.limit }),
+      }
+    );
+  }
+
+  async closeBrowserSession(
+    args: CloseBrowserSessionArgs
+  ): Promise<McpResponse<{ session_id: string; closed: boolean }>> {
+    return this.client.callTool<{ session_id: string; closed: boolean }>(
+      "close_browser_session",
+      {
+        session_id: args.session_id,
+        user_id: args.user_id,
+      }
+    );
+  }
+
+  async completeBrowserHandoff(
+    args: CompleteBrowserHandoffArgs
+  ): Promise<McpResponse<{ session_id: string; status: string; result: string; completed: boolean }>> {
+    return this.client.callTool<{ session_id: string; status: string; result: string; completed: boolean }>(
+      "complete_browser_handoff",
+      {
+        session_id: args.session_id,
+        user_id: args.user_id,
+        ...(args.result && { result: args.result }),
       }
     );
   }

@@ -70,8 +70,8 @@ async def test_all_17_mcp_tools_registered(scheduler_mcp_server) -> None:
     for tool_name in expected_tools:
         assert tool_name in tool_names, f"Expected tool '{tool_name}' not registered in FastMCP"
 
-    assert len(tool_names) == 17, (
-        f"Expected exactly 17 MCP tools, got {len(tool_names)}: {tool_names}"
+    assert len(tool_names) >= 17, (
+        f"Expected at least 17 MCP tools, got {len(tool_names)}: {tool_names}"
     )
 
 

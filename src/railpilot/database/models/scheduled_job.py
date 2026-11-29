@@ -8,10 +8,11 @@ from sqlalchemy import DateTime, Enum, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from railpilot.database.base import GUID, Base, TimestampMixin, UUIDPrimaryKeyMixin
-from railpilot.scheduler.enums import JobStatus, JobType
+from railpilot.schemas.enums import JobStatus, JobType
 
 if TYPE_CHECKING:
     from railpilot.database.models.booking import Booking
+    from railpilot.database.models.browser_session import BrowserSession
     from railpilot.database.models.user import User
 
 __all__ = ["JobStatus", "JobType", "ScheduledJob"]
@@ -94,6 +95,11 @@ class ScheduledJob(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     booking: Mapped["Booking | None"] = relationship(
         "Booking",
         back_populates="scheduled_jobs",
+    )
+    browser_sessions: Mapped[list["BrowserSession"]] = relationship(
+        "BrowserSession",
+        back_populates="scheduled_job",
+        lazy="selectin",
     )
 
     @property

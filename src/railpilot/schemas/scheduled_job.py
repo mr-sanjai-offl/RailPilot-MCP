@@ -5,8 +5,8 @@ from datetime import datetime
 
 from pydantic import Field
 
-from railpilot.database.models.scheduled_job import JobStatus
 from railpilot.schemas.common import IdentifiableSchema, RailPilotBaseSchema, TimestampedSchema
+from railpilot.schemas.enums import JobStatus
 
 
 class ScheduledJobBase(RailPilotBaseSchema):

@@ -125,3 +125,32 @@ class BookingWorkflowState(enum.StrEnum):
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"
+
+
+class JobStatus(enum.StrEnum):
+    """Lifecycle status of a scheduled automation job."""
+
+    PENDING = "PENDING"
+    SCHEDULED = "SCHEDULED"
+    PREPARING = "PREPARING"
+    READY_FOR_HANDOFF = "READY_FOR_HANDOFF"
+    USER_ACTION_REQUIRED = "USER_ACTION_REQUIRED"
+    COMPLETED = "COMPLETED"
+    CANCELLED = "CANCELLED"
+    FAILED = "FAILED"
+    EXPIRED = "EXPIRED"
+
+    @classmethod
+    def from_str(cls, value: str) -> Self:
+        """Parse string to JobStatus."""
+        try:
+            return cls(value.strip().upper())
+        except ValueError as err:
+            raise ValidationError(f"Invalid JobStatus: '{value}'") from err
+
+
+class JobType(enum.StrEnum):
+    """Job classification type."""
+
+    TATKAL_BOOKING = "TATKAL_BOOKING"
+    REGULAR_BOOKING = "REGULAR_BOOKING"

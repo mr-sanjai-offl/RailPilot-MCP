@@ -9,7 +9,7 @@
 **RailPilot MCP** is a production-grade conversational railway booking platform built on the Model Context Protocol (MCP). It provides a reliable, deterministic backend designed for conversational train discovery, preference management, Tatkal scheduling, and human-in-the-loop railway booking.
 
 > [!NOTE]
-> **Phase 01–05 Foundation, Memory Engine & Tatkal Scheduler**: Established core architecture, database models, async session management, Alembic migrations (`001_initial`, `002_booking_domain`, `003_memory_layer`, `004_tatkal_scheduler`), Redis caching & distributed locking, structured logging, health probes, railway provider abstraction (`MockRailwayProvider`), deterministic station resolver, booking state machine, 17 production FastMCP tools, interactive MCP App presentation layer (`ui://railpilot/app.html`), token-efficient semantic memory engine with pgvector, and a high-precision deterministic Tatkal scheduler (10:00 AM IST AC / 11:00 AM IST Non-AC) with restart recovery and pure-local frontend countdowns. Real IRCTC automation, payment processing, CAPTCHA bypass, and live browser execution remain strictly human-in-the-loop.
+> **Phase 01–06 Foundation, Memory Engine, Tatkal Scheduler & Browser Session Handoff**: Established core architecture, database models, async session management, Alembic migrations (`001_initial`, `002_booking_domain`, `003_memory_layer`, `004_tatkal_scheduler`, `005_browser_sessions`), Redis caching & distributed locking, structured logging, health probes, railway provider abstraction (`MockRailwayProvider`), deterministic station resolver, booking state machine, 22 production FastMCP tools, interactive MCP App presentation layer (`ui://railpilot/app.html`), token-efficient semantic memory engine with pgvector, high-precision deterministic Tatkal scheduler (10:00 AM IST AC / 11:00 AM IST Non-AC), and secure browser session handoff with cryptographically hashed one-time tokens and human-in-the-loop execution. Real IRCTC automation, payment processing, CAPTCHA bypass, and live browser execution remain strictly human-in-the-loop.
 
 ---
 
@@ -20,21 +20,18 @@ MCP Host / Chat Interface (Claude, Cursor, Antigravity)
                         │
                         ▼
                RailPilot MCP Server
-            (FastMCP 17 Domain Tools)
-       ┌────────────────┼────────────────┐
-       ▼                ▼                ▼
- Booking Engine   Memory Engine   Tatkal Scheduler
-(State Machine)  (pgvector+Redis) (10 AM / 11 AM IST)
-       │                │                │
-       └────────────────┼────────────────┘
+            (FastMCP 22 Domain Tools)
+        ┌───────────────┼───────────────┬──────────────────┐
+        ▼               ▼               ▼                  ▼
+  Booking Engine  Memory Engine  Tatkal Scheduler  Browser Handoff
+ (State Machine) (pgvector+Redis)(10/11 AM IST)   (HITL Sessions)
+        │               │               │                  │
+        └───────────────┼───────────────┴──────────────────┘
                         ▼
              PostgreSQL 16 + pgvector
                         │
                         ▼
               Redis (Cache & Locks)
-                        │
-                        ▼
-            Browser Session (Future Phase 06)
 ```
 
 ---
@@ -48,14 +45,14 @@ MCP Host / Chat Interface (Claude, Cursor, Antigravity)
 - [x] **Railway Provider Abstraction**: Clean provider protocol with deterministic `MockRailwayProvider` supporting realistic train schedules and availability.
 - [x] **Station Resolver**: Deterministic alias resolver supporting variations like `Erode`, `ERD`, `Erode Junction`, `Chennai`, `MAS`, `Central`, `CBE`.
 - [x] **Deterministic State Machine**: Strict 12-state workflow machine enforcing valid sequential transitions (`IDLE` -> `COLLECTING_DETAILS` -> `SEARCHING` -> `TRAIN_SELECTED` -> `PASSENGERS_READY` -> `REVIEW`).
-- [x] **Production MCP Tools**: Low-token JSON tools with compact responses and structured error envelopes (`search_trains`, `get_availability`, `get_passengers`, `get_booking_context`, `select_train`, `select_passengers`, `prepare_booking`, `save_booking`, `remember_preference`, `get_memories`, `retrieve_memory`, `forget_memory`, `schedule_tatkal_booking`, `get_scheduled_jobs`, `get_scheduled_job`, `cancel_scheduled_job`, `railpilot_status`).
+- [x] **Production MCP Tools**: 22 low-token JSON tools with compact responses and structured error envelopes (`search_trains`, `get_availability`, `get_passengers`, `get_booking_context`, `select_train`, `select_passengers`, `prepare_booking`, `save_booking`, `remember_preference`, `get_memories`, `retrieve_memory`, `forget_memory`, `schedule_tatkal_booking`, `get_scheduled_jobs`, `get_scheduled_job`, `cancel_scheduled_job`, `create_browser_handoff`, `get_browser_session`, `list_browser_sessions`, `close_browser_session`, `complete_browser_handoff`, `railpilot_status`).
 - [x] **User Isolation**: Comprehensive data boundary checks preventing cross-user passenger, booking, memory, or scheduled job access.
 - [x] **Structured Logging & Redaction**: Automatic redaction of passwords, tokens, cookies, and sensitive credentials.
 - [x] **Health & Readiness Probes**: `/health` for liveness and `/ready` with dependency checks.
 - [x] **MCP App Presentation Layer**: Production-grade lightweight UI built with React, TypeScript, and Vite, packaged via `vite-plugin-singlefile` into an SEP-1865 compliant MCP App resource (`ui://railpilot/app.html`), with user preferences drawer and interactive Tatkal scheduler panel with client-side zero-LLM countdown.
 - [x] **Memory & Token Efficiency Layer (Phase 04)**: Deterministic preference taxonomy, duplicate resolution, structured-first retrieval fast path, pgvector cosine search, Redis query caching with invalidation, and strict token budget enforcement (`MEMORY_MAX_RESULTS=5`, `MEMORY_MAX_CONTEXT_CHARS=1200`).
 - [x] **Tatkal Scheduler (Phase 05)**: High-precision deterministic Tatkal scheduler respecting railway rules (10:00:00 AM IST for AC classes, 11:00:00 AM IST for Non-AC classes 1 calendar day before travel), state machine enforcement, Redis distributed locking (`railpilot:tatkal:lock:{job_id}`), restart recovery (`RecoveryManager`), and human-in-the-loop handoff (`USER_ACTION_REQUIRED`).
-- [ ] *Planned (Phase 06)*: Browser session handoff with human-in-the-loop authorization.
+- [x] **Browser Session Handoff (Phase 06)**: Secure browser-session abstraction with deterministic state machine (8 states: `CREATED` -> `READY` -> `USER_OPENED` -> `USER_ACTION_REQUIRED` -> `COMPLETED`/`CLOSED`/`EXPIRED`/`FAILED`), cryptographically secure one-time handoff tokens (`secrets.token_urlsafe(32)`, SHA-256 hashed in database, never logged), 5 dedicated MCP tools, interactive `BrowserSessionPanel.tsx` in MCP App with zero-LLM local countdown and human compliance checklist, and strict Human-in-the-Loop authorization preventing autonomous railway transactions or CAPTCHA bypass.
 - [ ] *Planned (Phase 07)*: Production hardening and security audits.
 
 ---
@@ -209,5 +206,5 @@ mypy src
 - **Phase 03**: Interactive MCP App UI components & SEP-1865 resource (Completed)
 - **Phase 04**: Memory & Token Efficiency Layer with pgvector and Redis cache (Completed)
 - **Phase 05**: High-precision Tatkal scheduler with deterministic 10 AM / 11 AM IST rules (Completed)
-- **Phase 06**: Browser session handoff & Human-in-the-loop authorization
+- **Phase 06**: Browser session handoff & Human-in-the-loop authorization (Completed)
 - **Phase 07**: Production hardening, security auditing, and deployment

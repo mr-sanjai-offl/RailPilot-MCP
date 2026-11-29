@@ -207,3 +207,67 @@ export interface CancelScheduledJobArgs {
   job_id: string;
   user_id: string;
 }
+
+// Phase 06 Browser Session Handoff Types
+export type BrowserSessionStatusType =
+  | "CREATED"
+  | "READY"
+  | "USER_OPENED"
+  | "USER_ACTION_REQUIRED"
+  | "COMPLETED"
+  | "CLOSED"
+  | "EXPIRED"
+  | "FAILED";
+
+export type BrowserHandoffResultType =
+  | "BOOKING_SUBMITTED"
+  | "BOOKING_NOT_COMPLETED"
+  | "USER_CANCELLED"
+  | "UNKNOWN";
+
+export interface BrowserHandoffPackage {
+  type: string;
+  token: string;
+  expires_at: string;
+}
+
+export interface BrowserSession {
+  session_id: string;
+  booking_id: string;
+  scheduled_job_id?: string | null;
+  status: BrowserSessionStatusType;
+  provider?: string;
+  expires_at: string;
+  created_at?: string;
+  handoff?: BrowserHandoffPackage | null;
+  required_action?: string | null;
+}
+
+export interface CreateBrowserHandoffArgs {
+  booking_id: string;
+  user_id?: string;
+  scheduled_job_id?: string;
+}
+
+export interface GetBrowserSessionArgs {
+  session_id: string;
+  user_id: string;
+}
+
+export interface ListBrowserSessionsArgs {
+  user_id: string;
+  status?: string;
+  booking_id?: string;
+  limit?: number;
+}
+
+export interface CloseBrowserSessionArgs {
+  session_id: string;
+  user_id: string;
+}
+
+export interface CompleteBrowserHandoffArgs {
+  session_id: string;
+  user_id: string;
+  result?: BrowserHandoffResultType;
+}

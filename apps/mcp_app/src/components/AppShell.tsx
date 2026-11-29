@@ -7,6 +7,8 @@ interface AppShellProps {
   onOpenPreferences?: () => void;
   onToggleScheduler?: () => void;
   isSchedulerActive?: boolean;
+  onToggleBrowserSession?: () => void;
+  isBrowserSessionActive?: boolean;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -16,6 +18,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   onOpenPreferences,
   onToggleScheduler,
   isSchedulerActive = false,
+  onToggleBrowserSession,
+  isBrowserSessionActive = false,
 }) => {
   return (
     <div className="railpilot-shell">
@@ -49,6 +53,17 @@ export const AppShell: React.FC<AppShellProps> = ({
               aria-label="Toggle Tatkal scheduler"
             >
               ⏰ Tatkal Scheduler
+            </button>
+          )}
+
+          {onToggleBrowserSession && (
+            <button
+              type="button"
+              className={`btn btn-sm ${isBrowserSessionActive ? "btn-primary" : "btn-secondary"}`}
+              onClick={onToggleBrowserSession}
+              aria-label="Toggle browser handoff session"
+            >
+              🌐 Browser Handoff
             </button>
           )}
 

@@ -9,6 +9,7 @@ from railpilot.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
     from railpilot.database.models.booking import Booking
+    from railpilot.database.models.browser_session import BrowserSession
     from railpilot.database.models.memory import Memory
     from railpilot.database.models.passenger import Passenger
     from railpilot.database.models.preference import Preference
@@ -58,6 +59,12 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     memories: Mapped[list["Memory"]] = relationship(
         "Memory",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+    browser_sessions: Mapped[list["BrowserSession"]] = relationship(
+        "BrowserSession",
         back_populates="user",
         cascade="all, delete-orphan",
         lazy="selectin",

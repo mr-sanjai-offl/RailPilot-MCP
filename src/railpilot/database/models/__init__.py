@@ -3,6 +3,7 @@
 from railpilot.database.base import Base
 from railpilot.database.models.booking import Booking, BookingStatus
 from railpilot.database.models.booking_state import BookingState
+from railpilot.database.models.browser_session import BrowserSession, BrowserSessionStatus
 from railpilot.database.models.memory import Memory
 from railpilot.database.models.passenger import Passenger
 from railpilot.database.models.preference import Preference
@@ -14,6 +15,8 @@ __all__ = [
     "Booking",
     "BookingState",
     "BookingStatus",
+    "BrowserSession",
+    "BrowserSessionStatus",
     "JobStatus",
     "JobType",
     "Memory",

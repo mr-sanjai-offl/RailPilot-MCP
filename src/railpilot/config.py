@@ -89,6 +89,24 @@ class Settings(BaseSettings):
         description="Redis distributed lock TTL for Tatkal jobs in seconds",
     )
 
+    # Browser Session Handoff (Phase 06)
+    BROWSER_HANDOFF_ENABLED: bool = Field(
+        default=True,
+        description="Enable browser session handoff for human-in-the-loop bookings",
+    )
+    BROWSER_HANDOFF_TTL_SECONDS: int = Field(
+        default=900,
+        description="Expiration lifetime for browser handoff sessions in seconds (default 15 minutes)",
+    )
+    BROWSER_SESSION_CLEANUP_INTERVAL_SECONDS: int = Field(
+        default=60,
+        description="Interval in seconds for sweeping expired browser sessions",
+    )
+    BROWSER_PROVIDER: Literal["mock", "human"] = Field(
+        default="mock",
+        description="Browser session provider implementation ('mock' for testing, 'human' for production)",
+    )
+
     @property
     def is_development(self) -> bool:
         """Check if environment is development."""

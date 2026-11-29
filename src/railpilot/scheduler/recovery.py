@@ -2,15 +2,17 @@
 
 import logging
 from datetime import UTC
+from typing import TYPE_CHECKING
 
 from sqlalchemy import select
 
-from railpilot.database.models.booking import Booking
-from railpilot.database.models.scheduled_job import ScheduledJob
 from railpilot.database.session import DatabaseManager
 from railpilot.scheduler.enums import JobStatus
 from railpilot.scheduler.repository import ScheduledJobRepository
 from railpilot.scheduler.timing import Clock, SystemClock
+
+if TYPE_CHECKING:
+    pass
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +35,9 @@ class RecoveryManager:
         stats = {"recovered": 0, "expired": 0, "failed": 0}
 
         async with self.db.session() as session:
+            from railpilot.database.models.booking import Booking
+            from railpilot.database.models.scheduled_job import ScheduledJob
+
             stmt = (
                 select(ScheduledJob)
                 .where(

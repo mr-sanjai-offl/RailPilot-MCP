@@ -123,6 +123,55 @@ class InvalidJobStateTransitionError(RailPilotError):
         super().__init__(message, code="INVALID_JOB_STATE_TRANSITION", details=details)
 
 
+class BrowserSessionNotFoundError(RailPilotError):
+    """Raised when a browser session cannot be located for user."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BROWSER_SESSION_NOT_FOUND", details=details)
+
+
+class BrowserSessionExpiredError(RailPilotError):
+    """Raised when a browser session has already expired."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BROWSER_SESSION_EXPIRED", details=details)
+
+
+class BrowserSessionClosedError(RailPilotError):
+    """Raised when attempting an operation on a closed browser session."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BROWSER_SESSION_CLOSED", details=details)
+
+
+class InvalidBrowserSessionTransitionError(RailPilotError):
+    """Raised when an illegal browser session lifecycle transition is attempted."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="INVALID_BROWSER_SESSION_TRANSITION", details=details)
+
+
+class BookingNotHandoffReadyError(RailPilotError):
+    """Raised when a booking is not in an eligible state for browser handoff."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BOOKING_NOT_HANDOFF_READY", details=details)
+
+
+class BrowserHandoffError(RailPilotError):
+    """Raised when browser handoff session generation fails."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BROWSER_HANDOFF_ERROR", details=details)
+
+
+class BrowserHandoffTokenInvalidError(RailPilotError):
+    """Raised when a browser handoff token cannot be verified."""
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="BROWSER_HANDOFF_TOKEN_INVALID", details=details)
+
+
 class BrowserError(RailPilotError):
     """Raised when a browser automation or session handoff error occurs."""
 

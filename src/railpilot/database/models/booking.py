@@ -12,6 +12,7 @@ from railpilot.schemas.enums import BookingStatus, BookingWorkflowState
 
 if TYPE_CHECKING:
     from railpilot.database.models.booking_state import BookingState
+    from railpilot.database.models.browser_session import BrowserSession
     from railpilot.database.models.scheduled_job import ScheduledJob
     from railpilot.database.models.user import User
 
@@ -96,5 +97,11 @@ class Booking(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     scheduled_jobs: Mapped[list["ScheduledJob"]] = relationship(
         "ScheduledJob",
         back_populates="booking",
+        lazy="selectin",
+    )
+    browser_sessions: Mapped[list["BrowserSession"]] = relationship(
+        "BrowserSession",
+        back_populates="booking",
+        cascade="all, delete-orphan",
         lazy="selectin",
     )

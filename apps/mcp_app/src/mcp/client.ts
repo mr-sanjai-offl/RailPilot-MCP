@@ -7,6 +7,7 @@
 import {
   Availability,
   BookingContext,
+  BrowserSession,
   GetAvailabilityArgs,
   McpResponse,
   Passenger,
@@ -72,6 +73,7 @@ export class MockMcpClient implements IMcpClient {
   ];
 
   private scheduledJobs: ScheduledJob[] = [];
+  private browserSessions: BrowserSession[] = [];
 
   private memories: UserMemory[] = [
     {
@@ -434,6 +436,123 @@ export class MockMcpClient implements IMcpClient {
             job_id,
             status: "CANCELLED",
             cancelled: true,
+          } as unknown as T,
+        };
+      }
+
+      // Phase 06 Browser Session Handoff Tools
+      case "create_browser_handoff": {
+        const { booking_id, scheduled_job_id } = args as {
+          booking_id: string;
+          scheduled_job_id?: string;
+        };
+        const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+        const sessionId = `session-${Date.now().toString(36)}`;
+        const session: BrowserSession = {
+          session_id: sessionId,
+          booking_id,
+          scheduled_job_id: scheduled_job_id || null,
+          status: "READY",
+          provider: "mock",
+          expires_at: expiresAt,
+          created_at: new Date().toISOString(),
+          handoff: {
+            type: "browser_session",
+            token: `mock_token_${Date.now()}`,
+            expires_at: expiresAt,
+          },
+          required_action: "OPEN_BROWSER_SESSION",
+        };
+        this.browserSessions.unshift(session);
+        if (this.currentBooking.booking_id === booking_id) {
+          this.currentBooking.workflow_state = "BOOKING_HANDOFF";
+        }
+        return {
+          status: "ok",
+          data: session as unknown as T,
+        };
+      }
+
+      case "get_browser_session": {
+        const { session_id } = args as { session_id: string };
+        const session = this.browserSessions.find((s) => s.session_id === session_id);
+        if (!session) {
+          return {
+            status: "error",
+            error: {
+              code: "BROWSER_SESSION_NOT_FOUND",
+              message: `Browser session ${session_id} not found.`,
+            },
+          };
+        }
+        return {
+          status: "ok",
+          data: session as unknown as T,
+        };
+      }
+
+      case "list_browser_sessions": {
+        const { status, booking_id } = args as { status?: string; booking_id?: string };
+        let filtered = [...this.browserSessions];
+        if (status) filtered = filtered.filter((s) => s.status === status);
+        if (booking_id) filtered = filtered.filter((s) => s.booking_id === booking_id);
+        return {
+          status: "ok",
+          data: {
+            sessions: filtered,
+            count: filtered.length,
+          } as unknown as T,
+        };
+      }
+
+      case "close_browser_session": {
+        const { session_id } = args as { session_id: string };
+        const session = this.browserSessions.find((s) => s.session_id === session_id);
+        if (!session) {
+          return {
+            status: "error",
+            error: {
+              code: "BROWSER_SESSION_NOT_FOUND",
+              message: `Browser session ${session_id} not found.`,
+            },
+          };
+        }
+        session.status = "CLOSED";
+        return {
+          status: "ok",
+          data: {
+            session_id,
+            closed: true,
+          } as unknown as T,
+        };
+      }
+
+      case "complete_browser_handoff": {
+        const { session_id, result = "BOOKING_SUBMITTED" } = args as {
+          session_id: string;
+          result?: string;
+        };
+        const session = this.browserSessions.find((s) => s.session_id === session_id);
+        if (!session) {
+          return {
+            status: "error",
+            error: {
+              code: "BROWSER_SESSION_NOT_FOUND",
+              message: `Browser session ${session_id} not found.`,
+            },
+          };
+        }
+        session.status = result === "BOOKING_SUBMITTED" ? "COMPLETED" : "FAILED";
+        if (this.currentBooking.booking_id === session.booking_id) {
+          this.currentBooking.workflow_state = session.status === "COMPLETED" ? "COMPLETED" : "FAILED";
+        }
+        return {
+          status: "ok",
+          data: {
+            session_id,
+            status: session.status,
+            result,
+            completed: true,
           } as unknown as T,
         };
       }

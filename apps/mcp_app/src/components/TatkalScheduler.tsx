@@ -7,6 +7,7 @@ interface TatkalSchedulerProps {
   userId: string;
   bookingContext?: BookingContext | null;
   onRefreshBooking?: () => void;
+  onOpenBrowserSession?: (bookingId?: string, jobId?: string) => void;
 }
 
 export const TatkalScheduler: React.FC<TatkalSchedulerProps> = ({
@@ -14,6 +15,7 @@ export const TatkalScheduler: React.FC<TatkalSchedulerProps> = ({
   userId,
   bookingContext,
   onRefreshBooking,
+  onOpenBrowserSession,
 }) => {
   const [jobs, setJobs] = useState<ScheduledJob[]>([]);
   const [loading, setLoading] = useState(false);
@@ -188,6 +190,16 @@ export const TatkalScheduler: React.FC<TatkalSchedulerProps> = ({
                 </div>
 
                 <div className="job-actions">
+                  {job.status === "USER_ACTION_REQUIRED" && onOpenBrowserSession && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => onOpenBrowserSession(job.booking_id ?? undefined, job.job_id)}
+                      aria-label={`Open browser handoff for ${job.route_summary || job.job_id}`}
+                    >
+                      🌐 Open Handoff
+                    </button>
+                  )}
                   {canCancel && (
                     <button
                       type="button"

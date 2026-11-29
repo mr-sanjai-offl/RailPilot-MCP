@@ -7,6 +7,7 @@ from typing import Any
 from fastmcp import FastMCP
 
 from railpilot.booking.service import BookingService
+from railpilot.browser.service import BrowserHandoffService
 from railpilot.config import Settings, get_settings
 from railpilot.database.session import DatabaseManager, get_db_manager
 from railpilot.memory.service import MemoryService
@@ -14,6 +15,7 @@ from railpilot.railway.base import RailwayProvider
 from railpilot.railway.mock import MockRailwayProvider
 from railpilot.scheduler.service import TatkalSchedulerService
 from railpilot.server.tools.booking import register_booking_tools
+from railpilot.server.tools.browser import register_browser_tools
 from railpilot.server.tools.memory import register_memory_tools
 from railpilot.server.tools.passengers import register_passenger_tools
 from railpilot.server.tools.scheduler import register_scheduler_tools
@@ -30,6 +32,7 @@ def create_mcp_server(
     railway_provider: RailwayProvider | None = None,
     memory_service: MemoryService | None = None,
     scheduler_service: TatkalSchedulerService | None = None,
+    browser_service: BrowserHandoffService | None = None,
 ) -> FastMCP:
     """Instantiate and configure the RailPilot FastMCP server with all domain tools."""
     app_settings = settings or get_settings()
@@ -50,6 +53,10 @@ def create_mcp_server(
     active_scheduler = scheduler_service or TatkalSchedulerService(
         db_manager=active_db,
         booking_service=booking_service,
+        settings=app_settings,
+    )
+    active_browser = browser_service or BrowserHandoffService(
+        db_manager=active_db,
         settings=app_settings,
     )
 
@@ -83,7 +90,10 @@ def create_mcp_server(
     # 4. Register Phase 05 Scheduler Tools
     register_scheduler_tools(server, active_scheduler)
 
-    # 5. Register Phase 03 MCP App Presentation Resource
+    # 5. Register Phase 06 Browser Session Handoff Tools
+    register_browser_tools(server, active_browser)
+
+    # 6. Register Phase 03 MCP App Presentation Resource
     app_dist_path = Path(__file__).resolve().parents[3] / "apps" / "mcp_app" / "dist" / "index.html"
 
     @server.resource(
