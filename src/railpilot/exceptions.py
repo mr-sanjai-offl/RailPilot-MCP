@@ -184,3 +184,32 @@ class ExternalServiceError(RailPilotError):
 
     def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
         super().__init__(message, code="EXTERNAL_SERVICE_ERROR", details=details)
+
+
+class AuthenticationError(RailPilotError):
+    """Raised when authentication fails or credentials are missing."""
+
+    def __init__(
+        self, message: str = "Authentication required.", details: dict[str, Any] | None = None
+    ) -> None:
+        super().__init__(message, code="AUTHENTICATION_REQUIRED", details=details)
+
+
+class AuthorizationError(RailPilotError):
+    """Raised when authenticated user lacks permissions or resource ownership."""
+
+    def __init__(
+        self, message: str = "Access denied.", details: dict[str, Any] | None = None
+    ) -> None:
+        super().__init__(message, code="FORBIDDEN", details=details)
+
+
+class RateLimitExceededError(RailPilotError):
+    """Raised when request quota or rate limit window is exceeded."""
+
+    def __init__(
+        self,
+        message: str = "Too many requests. Please try again later.",
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message, code="RATE_LIMIT_EXCEEDED", details=details)

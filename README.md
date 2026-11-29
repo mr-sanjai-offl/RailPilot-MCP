@@ -9,7 +9,7 @@
 **RailPilot MCP** is a production-grade conversational railway booking platform built on the Model Context Protocol (MCP). It provides a reliable, deterministic backend designed for conversational train discovery, preference management, Tatkal scheduling, and human-in-the-loop railway booking.
 
 > [!NOTE]
-> **Phase 01–06 Foundation, Memory Engine, Tatkal Scheduler & Browser Session Handoff**: Established core architecture, database models, async session management, Alembic migrations (`001_initial`, `002_booking_domain`, `003_memory_layer`, `004_tatkal_scheduler`, `005_browser_sessions`), Redis caching & distributed locking, structured logging, health probes, railway provider abstraction (`MockRailwayProvider`), deterministic station resolver, booking state machine, 22 production FastMCP tools, interactive MCP App presentation layer (`ui://railpilot/app.html`), token-efficient semantic memory engine with pgvector, high-precision deterministic Tatkal scheduler (10:00 AM IST AC / 11:00 AM IST Non-AC), and secure browser session handoff with cryptographically hashed one-time tokens and human-in-the-loop execution. Real IRCTC automation, payment processing, CAPTCHA bypass, and live browser execution remain strictly human-in-the-loop.
+> **Phase 01–07 Production-Grade Conversational Railway Platform**: Established core architecture, database models, async session management, Alembic migrations (`001_initial` through `005_browser_sessions`), Redis caching & distributed locking, structured logging, health probes, railway provider abstraction (`MockRailwayProvider`), deterministic station resolver, booking state machine, 22 production FastMCP tools, interactive MCP App presentation layer (`ui://railpilot/app.html`), token-efficient semantic memory engine with pgvector, high-precision deterministic Tatkal scheduler (10:00 AM IST AC / 11:00 AM IST Non-AC), secure browser session handoff with cryptographically hashed one-time tokens, and complete production hardening (rate limiting, security headers, non-root containers, CI/CD, operational runbooks). Real IRCTC automation, payment processing, CAPTCHA bypass, and live browser execution remain strictly human-in-the-loop.
 
 ---
 
@@ -53,7 +53,7 @@ MCP Host / Chat Interface (Claude, Cursor, Antigravity)
 - [x] **Memory & Token Efficiency Layer (Phase 04)**: Deterministic preference taxonomy, duplicate resolution, structured-first retrieval fast path, pgvector cosine search, Redis query caching with invalidation, and strict token budget enforcement (`MEMORY_MAX_RESULTS=5`, `MEMORY_MAX_CONTEXT_CHARS=1200`).
 - [x] **Tatkal Scheduler (Phase 05)**: High-precision deterministic Tatkal scheduler respecting railway rules (10:00:00 AM IST for AC classes, 11:00:00 AM IST for Non-AC classes 1 calendar day before travel), state machine enforcement, Redis distributed locking (`railpilot:tatkal:lock:{job_id}`), restart recovery (`RecoveryManager`), and human-in-the-loop handoff (`USER_ACTION_REQUIRED`).
 - [x] **Browser Session Handoff (Phase 06)**: Secure browser-session abstraction with deterministic state machine (8 states: `CREATED` -> `READY` -> `USER_OPENED` -> `USER_ACTION_REQUIRED` -> `COMPLETED`/`CLOSED`/`EXPIRED`/`FAILED`), cryptographically secure one-time handoff tokens (`secrets.token_urlsafe(32)`, SHA-256 hashed in database, never logged), 5 dedicated MCP tools, interactive `BrowserSessionPanel.tsx` in MCP App with zero-LLM local countdown and human compliance checklist, and strict Human-in-the-Loop authorization preventing autonomous railway transactions or CAPTCHA bypass.
-- [ ] *Planned (Phase 07)*: Production hardening and security audits.
+- [x] **Production Hardening & Operations (Phase 07)**: Hardened configuration with fail-fast production validators, API key authentication with principal context propagation, centralized authorization guards, Redis-backed rate limiting, security headers, request size limits, non-root Docker deployment, production compose topology, CI/CD pipeline, and comprehensive operational runbooks.
 
 ---
 
@@ -207,4 +207,13 @@ mypy src
 - **Phase 04**: Memory & Token Efficiency Layer with pgvector and Redis cache (Completed)
 - **Phase 05**: High-precision Tatkal scheduler with deterministic 10 AM / 11 AM IST rules (Completed)
 - **Phase 06**: Browser session handoff & Human-in-the-loop authorization (Completed)
-- **Phase 07**: Production hardening, security auditing, and deployment
+- **Phase 07**: Production hardening, security auditing, and deployment (Completed)
+
+---
+
+## Operational Documentation
+
+- [Production Deployment Guide](docs/operations/deployment.md)
+- [Security & Compliance Architecture](docs/operations/security.md)
+- [Backup & Disaster Recovery](docs/operations/backup-recovery.md)
+- [Incident Response & Runbooks](docs/operations/incident-response.md)

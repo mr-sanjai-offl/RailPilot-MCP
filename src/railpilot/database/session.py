@@ -65,7 +65,7 @@ class DatabaseManager:
                     "max_overflow": self._settings.DB_MAX_OVERFLOW,
                     "pool_timeout": self._settings.DB_POOL_TIMEOUT,
                     "pool_recycle": self._settings.DB_POOL_RECYCLE,
-                    "pool_pre_ping": True,
+                    "pool_pre_ping": self._settings.DB_POOL_PRE_PING,
                 }
             )
 
@@ -81,6 +81,23 @@ class DatabaseManager:
             "DatabaseManager initialized with engine for %s",
             db_url.split("@")[-1] if "@" in db_url else db_url,
         )
+
+    def get_pool_status(self) -> dict[str, Any]:
+        """Return connection pool metrics for observability."""
+        if self._engine is None:
+            return {"status": "uninitialized"}
+        pool = self._engine.pool
+        if hasattr(pool, "size"):
+            checked_in = getattr(pool, "checkedin", lambda: 0)()
+            checked_out = getattr(pool, "checkedout", lambda: 0)()
+            overflow = getattr(pool, "overflow", lambda: 0)()
+            return {
+                "pool_size": pool.size(),
+                "checked_in": checked_in,
+                "checked_out": checked_out,
+                "overflow": overflow,
+            }
+        return {"status": "non_pooling"}
 
     async def prepare_extensions(self) -> None:
         """Prepare database extensions such as pgvector if supported."""
@@ -137,7 +154,7 @@ _db_manager: DatabaseManager | None = None
 
 def get_db_manager() -> DatabaseManager:
     """Return or initialize the singleton DatabaseManager."""
-    global _db_manager
+    global _db_manager  # noqa: PLW0603
     if _db_manager is None:
         _db_manager = DatabaseManager()
     return _db_manager

@@ -27,6 +27,12 @@ class RedisManager:
             raise ExternalServiceError("RedisManager is not initialized. Call initialize() first.")
         return self._client
 
+    async def get_client(self) -> Redis:
+        """Return active Redis client, auto-initializing if needed."""
+        if self._client is None:
+            self.initialize()
+        return self.client
+
     def initialize(self) -> None:
         """Initialize the async Redis connection."""
         if self._client is not None:
@@ -35,6 +41,7 @@ class RedisManager:
         self._client = aioredis.from_url(
             self._settings.REDIS_URL,
             socket_timeout=self._settings.REDIS_SOCKET_TIMEOUT,
+            socket_connect_timeout=self._settings.REDIS_CONNECT_TIMEOUT,
             decode_responses=True,
         )
         safe_url = (
@@ -70,20 +77,32 @@ class RedisManager:
     # Lightweight helpers for caching / state
     async def get(self, key: str) -> str | None:
         """Fetch a value from Redis."""
-        val = await self.client.get(key)
-        if isinstance(val, bytes):
-            return val.decode("utf-8")
-        return val
+        try:
+            val = await self.client.get(key)
+            if isinstance(val, bytes):
+                return val.decode("utf-8")
+            return val
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Redis GET failed for key '%s': %s", key, exc)
+            return None
 
     async def set(self, key: str, value: Any, ex: int | None = None) -> bool:
         """Store a key-value pair with optional TTL in seconds."""
-        res = await self.client.set(key, str(value), ex=ex)
-        return bool(res)
+        try:
+            res = await self.client.set(key, str(value), ex=ex)
+            return bool(res)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Redis SET failed for key '%s': %s", key, exc)
+            return False
 
     async def delete(self, *keys: str) -> int:
         """Delete one or more keys from Redis."""
-        res = await self.client.delete(*keys)
-        return int(res)
+        try:
+            res = await self.client.delete(*keys)
+            return int(res)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Redis DELETE failed for keys: %s", exc)
+            return 0
 
 
 # Module-level singleton
@@ -92,7 +111,7 @@ _redis_manager: RedisManager | None = None
 
 def get_redis_manager() -> RedisManager:
     """Return or initialize the singleton RedisManager."""
-    global _redis_manager
+    global _redis_manager  # noqa: PLW0603
     if _redis_manager is None:
         _redis_manager = RedisManager()
     return _redis_manager

@@ -3,14 +3,28 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Environments
+# Environments and Secrets
 .env
 .env.*
+.env.local
+.env.production
 !.env.example
 .venv/
 env/
 venv/
 ENV/
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+
+# Database dumps and backups
+*.dump
+*.sql.gz
+*.tar.gz
+*.bak
 
 # Testing and coverage
 .pytest_cache/
